@@ -1,0 +1,1895 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>✦ The Winter Magic - 나만의 크리스마스 트리 만들기 ✦</title>
+<style>
+  :root {
+    --bg-wall: #4a2c24;
+    --bg-knit: #8b362b;
+    --panel-bg: #f8edd6;
+    --panel-border: #4a2618;
+    --panel-shadow: #29120a;
+    --accent-red: #c93b2b;
+    --accent-green: #2c6e3b;
+    --accent-gold: #e6a82e;
+    --text-dark: #2c160d;
+    --text-muted: #6b4433;
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: #2b150e;
+    font-family: 'Courier New', Courier, 'Apple SD Gothic Neo', 'Malgun Gothic', monospace;
+    color: var(--text-dark);
+  }
+
+  /* 니트/자수 도트 텍스처 오버레이 */
+  .knit-overlay {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    opacity: 0.14;
+    background-image:
+      radial-gradient(#fff6e5 1px, transparent 1px),
+      radial-gradient(#260d07 1px, transparent 1px);
+    background-size: 6px 6px;
+    background-position: 0 0, 3px 3px;
+  }
+
+  /* 메인 앱 레이아웃 */
+  #app {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* 상단 빈티지 헤더 */
+  header.top-bar {
+    position: relative;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 14px;
+    background: linear-gradient(180deg, #5c2419 0%, #3d160e 100%);
+    border-bottom: 4px solid #220a05;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.35);
+    color: #fff3d6;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .brand-area {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .vintage-title {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-style: italic;
+    font-weight: bold;
+    font-size: clamp(15px, 2.3vw, 22px);
+    letter-spacing: 1px;
+    color: #ffe394;
+    text-shadow: 2px 2px 0 #260b05, -1px -1px 0 #8a2c1d;
+    white-space: nowrap;
+  }
+
+  .welcome-sub {
+    font-size: clamp(11px, 1.4vw, 13px);
+    color: #ffebd2;
+    font-weight: bold;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  /* 픽셀 RPG 버튼 */
+  .px-btn {
+    appearance: none;
+    border: 3px solid #291108;
+    background: #f6e4be;
+    color: #2c160d;
+    font-family: inherit;
+    font-weight: 800;
+    font-size: 12px;
+    padding: 6px 10px;
+    cursor: pointer;
+    box-shadow:
+      inset 2px 2px 0 #fff9eb,
+      inset -2px -2px 0 #cbb07d,
+      2px 2px 0 #1f0b05;
+    transition: transform 0.06s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+
+  .px-btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: inset 2px 2px 0 #cbb07d;
+  }
+
+  .px-btn.red {
+    background: #d13b2a;
+    color: #fff8e7;
+    box-shadow:
+      inset 2px 2px 0 #f26c5c,
+      inset -2px -2px 0 #8a1d11,
+      2px 2px 0 #1f0b05;
+  }
+
+  .px-btn.green {
+    background: #2e7d43;
+    color: #fff8e7;
+    box-shadow:
+      inset 2px 2px 0 #57b36f,
+      inset -2px -2px 0 #194d27,
+      2px 2px 0 #1f0b05;
+  }
+
+  .px-btn.gold {
+    background: #e8a728;
+    color: #2b1307;
+    box-shadow:
+      inset 2px 2px 0 #ffe08a,
+      inset -2px -2px 0 #a86f0c,
+      2px 2px 0 #1f0b05;
+  }
+
+  /* 메인 콘텐츠 영역 (무대 + 컨트롤 패널) */
+  .workspace {
+    position: relative;
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+    min-height: 0;
+  }
+
+  /* 거실 배경 + 트리 무대 */
+  .stage-wrap {
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 42%, #7d4935 0%, #4a261b 58%, #28110b 100%);
+  }
+
+  /* 거실 인테리어 SVG 배경 */
+  #room-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+  }
+
+  /* 트리 인터랙션 컨테이너 (더 큼직하게 확장) */
+  .tree-stage {
+    position: relative;
+    z-index: 5;
+    height: 95%;
+    max-height: 820px;
+    aspect-ratio: 560 / 690;
+    max-width: 96%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #tree-svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    filter: drop-shadow(0 12px 18px rgba(18, 6, 2, 0.55));
+  }
+
+  /* 장식 배치 레이어 */
+  #ornament-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 8;
+    pointer-events: none;
+  }
+
+  .placed-item {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    cursor: grab;
+    pointer-events: auto;
+    touch-action: none;
+    transition: filter 0.12s;
+  }
+
+  .placed-item:active {
+    cursor: grabbing;
+  }
+
+  .placed-item.selected {
+    outline: 2px dashed #ffe066;
+    outline-offset: 3px;
+    background: rgba(255, 232, 128, 0.16);
+    border-radius: 4px;
+    z-index: 30 !important;
+  }
+
+  /* 선택된 장식 플로팅 툴바 */
+  #item-toolbar {
+    position: absolute;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 25;
+    display: none;
+    align-items: center;
+    gap: 6px;
+    background: #3d1b11;
+    border: 3px solid #f7d58b;
+    padding: 6px 10px;
+    box-shadow: 0 4px 0 #1a0904;
+    color: #fff3d6;
+    font-size: 12px;
+  }
+
+  #item-toolbar.show {
+    display: flex;
+  }
+
+  /* 컨트롤 사이드바 / 하단 패널 */
+  aside.control-panel {
+    position: relative;
+    z-index: 15;
+    width: 340px;
+    max-width: 100%;
+    background: var(--panel-bg);
+    border-left: 4px solid var(--panel-border);
+    display: flex;
+    flex-direction: column;
+    box-shadow: -4px 0 0 rgba(25, 9, 4, 0.4);
+  }
+
+  .tab-nav {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: #3d1b11;
+    border-bottom: 4px solid var(--panel-border);
+  }
+
+  .tab-btn {
+    border: none;
+    border-right: 2px solid #260e07;
+    background: #59291b;
+    color: #e8cfa2;
+    font-family: inherit;
+    font-weight: 800;
+    font-size: 12px;
+    padding: 10px 4px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .tab-btn:last-child {
+    border-right: none;
+  }
+
+  .tab-btn.active {
+    background: var(--panel-bg);
+    color: var(--accent-red);
+    box-shadow: inset 0 3px 0 var(--accent-gold);
+  }
+
+  .tab-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+    display: none;
+  }
+
+  .tab-content.active {
+    display: block;
+  }
+
+  .section-box {
+    background: #fff9ec;
+    border: 3px solid #78442a;
+    padding: 10px;
+    margin-bottom: 12px;
+    box-shadow: 3px 3px 0 #cbb082;
+  }
+
+  .section-title {
+    font-size: 13px;
+    font-weight: 900;
+    color: #7c2418;
+    margin: 0 0 8px 0;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    border-bottom: 2px dashed #d6bc92;
+    padding-bottom: 4px;
+  }
+
+  .option-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .option-grid.cols-2 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .swatch-btn {
+    border: 2px solid #4a2618;
+    background: #f5e5c3;
+    padding: 6px 4px;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 800;
+    color: #2c160d;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    box-shadow: 2px 2px 0 #b89b6c;
+  }
+
+  .swatch-btn.active {
+    background: #ffe59e;
+    border-color: #c93b2b;
+    box-shadow: inset 0 0 0 2px #c93b2b;
+  }
+
+  .color-dot {
+    width: 22px;
+    height: 22px;
+    border: 2px solid #2b1307;
+    display: inline-block;
+  }
+
+  .ornament-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .orn-card {
+    border: 2px solid #59301d;
+    background: #fffdf7;
+    padding: 6px 4px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    box-shadow: 2px 2px 0 #c9b084;
+    font-size: 11px;
+    font-weight: 800;
+    color: #361b10;
+  }
+
+  .orn-card:active {
+    transform: translate(2px, 2px);
+    box-shadow: none;
+  }
+
+  /* 메시지 카드 입력 폼 */
+  .field-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 800;
+    margin-bottom: 4px;
+    color: #4a2618;
+  }
+
+  .px-input, .px-textarea {
+    width: 100%;
+    border: 3px solid #59301d;
+    background: #fffef9;
+    padding: 7px 8px;
+    font-family: inherit;
+    font-size: 12px;
+    color: #2c160d;
+    margin-bottom: 8px;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  .px-textarea {
+    resize: vertical;
+    min-height: 68px;
+  }
+
+  /* Canvas 파티클 (눈 & 폭죽) */
+  #fx-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 40;
+  }
+
+  /* 모달 공통 */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 7, 3, 0.72);
+    z-index: 60;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .modal-backdrop.show {
+    display: flex;
+  }
+
+  .modal-box {
+    width: 100%;
+    max-width: 420px;
+    background: #fbf0d9;
+    border: 4px solid #3b190d;
+    box-shadow:
+      inset 3px 3px 0 #fff9eb,
+      inset -3px -3px 0 #cfb382,
+      0 10px 0 #1a0803;
+    padding: 18px;
+    text-align: center;
+    position: relative;
+  }
+
+  .modal-title {
+    font-family: Georgia, serif;
+    font-style: italic;
+    font-size: 22px;
+    font-weight: bold;
+    color: #b82c1d;
+    margin: 0 0 8px 0;
+    text-shadow: 1px 1px 0 #ffe39e;
+  }
+
+  /* 완성 모드 UI 숨김 */
+  body.finished-mode aside.control-panel {
+    display: none;
+  }
+
+  body.finished-mode #item-toolbar {
+    display: none !important;
+  }
+
+  #finish-banner {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 45;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    background: rgba(48, 18, 10, 0.94);
+    border: 4px solid #ffd56b;
+    padding: 12px 18px;
+    box-shadow: 0 6px 0 #170602;
+    color: #fff6de;
+    text-align: center;
+    width: min(92%, 460px);
+  }
+
+  body.finished-mode #finish-banner {
+    display: flex;
+  }
+
+  /* 전구 반짝임 애니메이션 */
+  @keyframes bulbGlowA {
+    0%, 100% { opacity: 1; filter: brightness(1.25); }
+    50% { opacity: 0.45; filter: brightness(0.8); }
+  }
+  @keyframes bulbGlowB {
+    0%, 100% { opacity: 0.45; filter: brightness(0.8); }
+    50% { opacity: 1; filter: brightness(1.3); }
+  }
+  .bulb-a { animation: bulbGlowA 1.4s infinite ease-in-out; }
+  .bulb-b { animation: bulbGlowB 1.4s infinite ease-in-out; }
+
+  @keyframes fireFlicker {
+    0%, 100% { transform: scaleY(1) scaleX(1); }
+    35% { transform: scaleY(1.08) scaleX(0.95); }
+    70% { transform: scaleY(0.93) scaleX(1.04); }
+  }
+  .fire-anim {
+    transform-origin: 120px 510px;
+    animation: fireFlicker 0.9s infinite ease-in-out;
+  }
+
+  /* 반응형 모바일 레이아웃 */
+  @media (max-width: 820px) {
+    .workspace {
+      flex-direction: column;
+    }
+    .stage-wrap {
+      flex: 1;
+      min-height: 52%;
+    }
+    .tree-stage {
+      height: 96%;
+    }
+    aside.control-panel {
+      width: 100%;
+      height: 44%;
+      min-height: 245px;
+      border-left: none;
+      border-top: 4px solid var(--panel-border);
+    }
+    .tab-btn {
+      padding: 7px 2px;
+      font-size: 11px;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="knit-overlay"></div>
+<canvas id="fx-canvas"></canvas>
+
+<div id="app">
+  <!-- 상단 헤더 -->
+  <header class="top-bar">
+    <div class="brand-area">
+      <div class="vintage-title">✦ The Winter Magic ✦</div>
+      <div class="welcome-sub">🎄 나만의 크리스마스 트리 만들기에 오신 걸 환영합니다!</div>
+    </div>
+    <div class="top-actions">
+      <button class="px-btn gold" id="btn-share" title="트리 링크 공유">🔗 링크 공유</button>
+      <button class="px-btn green" id="btn-finish" title="트리 완성하기">✨ 완성</button>
+      <button class="px-btn" id="btn-reset" title="처음 상태로 초기화">↺ 초기화</button>
+    </div>
+  </header>
+
+  <!-- 메인 작업 공간 -->
+  <div class="workspace">
+    <!-- 중앙 무대 -->
+    <main class="stage-wrap" id="stage-wrap">
+      <!-- 포근한 벽난로 거실 SVG 배경 -->
+      <svg id="room-bg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges">
+        <defs>
+          <radialGradient id="warmLamp" cx="50%" cy="45%" r="55%">
+            <stop offset="0%" stop-color="#ffcf75" stop-opacity="0.34" />
+            <stop offset="55%" stop-color="#c96b38" stop-opacity="0.14" />
+            <stop offset="100%" stop-color="#1f0c07" stop-opacity="0" />
+          </radialGradient>
+          <radialGradient id="fireGlow" cx="15%" cy="72%" r="42%">
+            <stop offset="0%" stop-color="#ff9933" stop-opacity="0.38" />
+            <stop offset="100%" stop-color="#ff9933" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+
+        <!-- 벽지 (따뜻한 코코아/브릭 톤 세로 줄무늬) -->
+        <rect width="1200" height="630" fill="#542e22" />
+        <g fill="#47251b" opacity="0.55">
+          <rect x="0" y="0" width="40" height="630" />
+          <rect x="80" y="0" width="40" height="630" />
+          <rect x="160" y="0" width="40" height="630" />
+          <rect x="240" y="0" width="40" height="630" />
+          <rect x="320" y="0" width="40" height="630" />
+          <rect x="400" y="0" width="40" height="630" />
+          <rect x="480" y="0" width="40" height="630" />
+          <rect x="560" y="0" width="40" height="630" />
+          <rect x="640" y="0" width="40" height="630" />
+          <rect x="720" y="0" width="40" height="630" />
+          <rect x="800" y="0" width="40" height="630" />
+          <rect x="880" y="0" width="40" height="630" />
+          <rect x="960" y="0" width="40" height="630" />
+          <rect x="1040" y="0" width="40" height="630" />
+          <rect x="1120" y="0" width="40" height="630" />
+        </g>
+
+        <!-- 웨인스코팅(하단 원목 벽면 패널) -->
+        <rect x="0" y="470" width="1200" height="160" fill="#3b1d13" />
+        <rect x="0" y="466" width="1200" height="8" fill="#6e3d28" />
+
+        <!-- 원목 마룻바닥 -->
+        <rect x="0" y="630" width="1200" height="170" fill="#4f2918" />
+        <g fill="#381b0e">
+          <rect x="0" y="630" width="1200" height="6" />
+          <rect x="0" y="662" width="1200" height="4" />
+          <rect x="0" y="698" width="1200" height="4" />
+          <rect x="0" y="738" width="1200" height="4" />
+          <rect x="0" y="780" width="1200" height="4" />
+        </g>
+
+        <!-- 오른쪽 겨울 창문 (밤하늘과 눈 내리는 풍경) -->
+        <g transform="translate(860, 120)">
+          <!-- 창틀 그림자 -->
+          <rect x="-12" y="-12" width="244" height="314" fill="#291109" />
+          <!-- 창문 외곽 프레임 -->
+          <rect x="-6" y="-6" width="232" height="302" fill="#e6cfa8" />
+          <!-- 밤하늘 -->
+          <rect x="8" y="8" width="204" height="274" fill="#172642" />
+          <!-- 달과 별 -->
+          <rect x="155" y="34" width="24" height="24" fill="#fff3b0" />
+          <rect x="163" y="34" width="16" height="16" fill="#172642" />
+          <rect x="35" y="42" width="4" height="4" fill="#ffffff" />
+          <rect x="82" y="28" width="4" height="4" fill="#ffe680" />
+          <rect x="120" y="66" width="4" height="4" fill="#ffffff" />
+          <rect x="52" y="96" width="4" height="4" fill="#ffe680" />
+          <rect x="172" y="102" width="4" height="4" fill="#ffffff" />
+          <!-- 창밖 눈 덮인 언덕과 소나무 실루엣 -->
+          <rect x="8" y="210" width="204" height="72" fill="#d9e8f5" />
+          <rect x="8" y="196" width="120" height="20" fill="#eef6fc" />
+          <polygon points="45,145 25,198 65,198" fill="#1f3b4d" />
+          <polygon points="168,155 150,210 186,210" fill="#254659" />
+          <!-- 창살 -->
+          <rect x="106" y="8" width="8" height="274" fill="#e6cfa8" />
+          <rect x="8" y="140" width="204" height="8" fill="#e6cfa8" />
+          <!-- 창틀 선반 -->
+          <rect x="-16" y="294" width="252" height="14" fill="#cbb082" />
+          <!-- 따뜻한 스탠드 조명 (창문 우측 옆) -->
+          <rect x="235" y="220" width="12" height="180" fill="#4a2512" />
+          <rect x="215" y="395" width="52" height="12" fill="#2e1509" />
+          <polygon points="212,165 270,165 284,225 198,225" fill="#ffd97d" />
+          <rect x="212" y="165" width="58" height="6" fill="#d98a2b" />
+        </g>
+
+        <!-- 왼쪽 크림색 클래식 벽난로 -->
+        <g transform="translate(20, 250)">
+          <!-- 벽난로 몸체 -->
+          <rect x="10" y="24" width="230" height="356" fill="#e8d5b5" />
+          <rect x="24" y="38" width="202" height="342" fill="#d6be96" />
+          <!-- 상단 선반(맨틀피스) -->
+          <rect x="0" y="12" width="250" height="18" fill="#f5e6ca" />
+          <rect x="4" y="30" width="242" height="8" fill="#b3966b" />
+
+          <!-- 벽난로 위 솔잎 가랜드 & 양말 -->
+          <g fill="#255932">
+            <rect x="10" y="18" width="230" height="14" />
+            <rect x="18" y="30" width="32" height="10" />
+            <rect x="74" y="32" width="38" height="12" />
+            <rect x="138" y="30" width="42" height="10" />
+            <rect x="196" y="32" width="34" height="12" />
+          </g>
+          <g fill="#d93829">
+            <rect x="34" y="22" width="6" height="6" />
+            <rect x="92" y="24" width="6" height="6" />
+            <rect x="158" y="22" width="6" height="6" />
+            <rect x="210" y="25" width="6" height="6" />
+          </g>
+          <!-- 벽난로 크리스마스 양말 2개 -->
+          <g transform="translate(46, 36)">
+            <rect x="0" y="0" width="20" height="8" fill="#fff8eb" />
+            <rect x="2" y="8" width="16" height="24" fill="#c93628" />
+            <rect x="2" y="24" width="24" height="12" fill="#c93628" />
+          </g>
+          <g transform="translate(174, 36)">
+            <rect x="0" y="0" width="20" height="8" fill="#fff8eb" />
+            <rect x="2" y="8" width="16" height="24" fill="#2b6e3d" />
+            <rect x="-4" y="24" width="24" height="12" fill="#2b6e3d" />
+          </g>
+
+          <!-- 벽난로 화구(불꽃) -->
+          <rect x="48" y="120" width="154" height="260" fill="#26120c" />
+          <rect x="56" y="128" width="138" height="252" fill="#170906" />
+          <!-- 장작 -->
+          <rect x="74" y="348" width="102" height="14" fill="#592c16" />
+          <rect x="86" y="338" width="78" height="12" fill="#73391d" />
+          <!-- 타오르는 도트 불꽃 -->
+          <g class="fire-anim">
+            <polygon points="125,245 92,340 158,340" fill="#e8531e" />
+            <polygon points="125,268 102,340 148,340" fill="#ff9d2e" />
+            <polygon points="125,295 112,340 138,340" fill="#fff078" />
+          </g>
+        </g>
+
+        <!-- 전체 따뜻한 조명 빛 번짐 -->
+        <rect width="1200" height="800" fill="url(#warmLamp)" />
+        <rect width="1200" height="800" fill="url(#fireGlow)" />
+      </svg>
+
+      <!-- 중앙 큼직한 입체 픽셀 트리 무대 -->
+      <div class="tree-stage" id="tree-stage">
+        <svg id="tree-svg" viewBox="0 0 560 690" shape-rendering="crispEdges">
+          <!-- 동적 트리 레이어 (JS로 6단계 입체 음영 렌더링) -->
+          <g id="tree-base-layer"></g>
+          <g id="tree-snow-layer"></g>
+          <g id="tree-garland-layer"></g>
+          <g id="tree-lights-layer"></g>
+          <g id="tree-topper-layer"></g>
+        </svg>
+
+        <!-- 사용자가 추가한 오너먼트 / 선물상자 / 메시지 카드 레이어 -->
+        <div id="ornament-layer"></div>
+      </div>
+
+      <!-- 선택된 장식 크기 조절 및 삭제 바 -->
+      <div id="item-toolbar">
+        <span>선택된 장식:</span>
+        <button class="px-btn" id="btn-scale-down">➖ 작게</button>
+        <button class="px-btn" id="btn-scale-up">➕ 크게</button>
+        <button class="px-btn red" id="btn-delete-item">🗑 삭제</button>
+      </div>
+    </main>
+
+    <!-- 우측/하단 컨트롤 패널 -->
+    <aside class="control-panel">
+      <nav class="tab-nav">
+        <button class="tab-btn active" data-tab="tab-tree">🌲<span>트리·조명</span></button>
+        <button class="tab-btn" data-tab="tab-orn">🎀<span>오너먼트</span></button>
+        <button class="tab-btn" data-tab="tab-gift">🎁<span>별·선물</span></button>
+        <button class="tab-btn" data-tab="tab-card">💌<span>메시지카드</span></button>
+      </nav>
+
+      <!-- 탭 1: 트리 색상, 눈, 전구 테마 -->
+      <div class="tab-content active" id="tab-tree">
+        <div class="section-box">
+          <h3 class="section-title">🌲 트리 잎 색상 (입체 음영)</h3>
+          <div class="option-grid" id="leaf-options"></div>
+        </div>
+
+        <div class="section-box">
+          <h3 class="section-title">❄️ 트리 위 눈 쌓임 표현</h3>
+          <div class="option-grid" id="snow-options"></div>
+        </div>
+
+        <div class="section-box">
+          <h3 class="section-title">💡 전구 조명 테마</h3>
+          <div class="option-grid" id="light-options"></div>
+        </div>
+      </div>
+
+      <!-- 탭 2: 오너먼트 장식 -->
+      <div class="tab-content" id="tab-orn">
+        <div class="section-box">
+          <h3 class="section-title">✨ 픽셀 오너먼트 (클릭 후 드래그 이동)</h3>
+          <div class="ornament-grid" id="ornament-palette"></div>
+        </div>
+      </div>
+
+      <!-- 탭 3: 꼭대기 장식 & 선물상자 -->
+      <div class="tab-content" id="tab-gift">
+        <div class="section-box">
+          <h3 class="section-title">⭐ 트리 꼭대기 장식</h3>
+          <div class="option-grid" id="topper-options"></div>
+        </div>
+
+        <div class="section-box">
+          <h3 class="section-title">🎁 트리 아래 선물상자 & 리본</h3>
+          <div class="ornament-grid" id="gift-palette"></div>
+        </div>
+      </div>
+
+      <!-- 탭 4: 메시지 카드 -->
+      <div class="tab-content" id="tab-card">
+        <div class="section-box">
+          <h3 class="section-title">💌 트리에 메시지 카드 걸기</h3>
+          <label class="field-label">1. 카드 디자인 선택</label>
+          <div class="option-grid cols-2" id="card-style-options" style="margin-bottom:8px;"></div>
+
+          <label class="field-label" for="card-sender">2. 보내는 사람</label>
+          <input type="text" id="card-sender" class="px-input" maxlength="16" placeholder="예: 산타가, 부연이가" />
+
+          <label class="field-label" for="card-message">3. 축하 메시지</label>
+          <textarea id="card-message" class="px-textarea" maxlength="140" placeholder="따뜻하고 행복한 크리스마스 보내세요! 🎄"></textarea>
+
+          <button class="px-btn red" id="btn-add-card" style="width:100%; padding:9px;">🎄 트리에 카드 달기</button>
+        </div>
+        <p style="font-size:11px; color:var(--text-muted); margin:0; line-height:1.4;">
+          💡 트리에 매달린 카드를 클릭하면 큰 팝업으로 편지를 읽을 수 있어요!
+        </p>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- 완성 축하 하단 배너 -->
+<div id="finish-banner">
+  <div style="font-family:Georgia,serif; font-style:italic; font-size:20px; color:#ffe07d; font-weight:bold;">
+    ✦ Merry Christmas & Happy Holidays! ✦
+  </div>
+  <div style="font-size:13px; line-height:1.4;">
+    세상에 단 하나뿐인 따뜻한 크리스마스 트리가 완성되었습니다! 🎄✨
+  </div>
+  <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+    <button class="px-btn gold" id="btn-finish-share">🔗 완성 트리 링크 공유</button>
+    <button class="px-btn" id="btn-back-edit">✏️ 다시 꾸미기</button>
+  </div>
+</div>
+
+<!-- 시작 환영 모달 -->
+<div class="modal-backdrop show" id="welcome-modal">
+  <div class="modal-box">
+    <div style="font-size:34px; margin-bottom:4px;">🎄✨🕯️</div>
+    <h2 class="modal-title">The Winter Magic</h2>
+    <p style="font-size:15px; font-weight:900; color:#2c160d; margin:8px 0;">
+      나만의 크리스마스 트리 만들기에<br>오신 걸 환영합니다!
+    </p>
+    <p style="font-size:12px; color:#5e3726; line-height:1.55; margin-bottom:14px;">
+      따뜻한 벽난로 거실에서 입체 픽셀 트리의 잎 색깔과 눈,<br>
+      반짝이는 조명과 오너먼트, 메시지 카드를 꾸미고<br>
+      완성된 트리 링크를 친구들과 공유해 보세요!
+    </p>
+    <button class="px-btn red" id="btn-start-app" style="width:100%; padding:10px; font-size:14px;">
+      🎅 트리 꾸미기 시작하기
+    </button>
+  </div>
+</div>
+
+<!-- 메시지 카드 크게 보기 모달 -->
+<div class="modal-backdrop" id="read-card-modal">
+  <div class="modal-box" id="read-card-box">
+    <div id="read-card-badge" style="font-size:28px; margin-bottom:6px;">💌</div>
+    <h3 id="read-card-title" style="margin:0 0 10px 0; font-size:16px; color:#9e2316;">From. 산타</h3>
+    <div id="read-card-body" style="background:#fffdf7; border:2px dashed #8a5638; padding:14px; font-size:14px; line-height:1.6; color:#2b1308; white-space:pre-wrap; word-break:break-word; margin-bottom:14px;"></div>
+    <button class="px-btn" id="btn-close-read" style="width:100%;">닫기</button>
+  </div>
+</div>
+
+<!-- 링크 공유 모달 -->
+<div class="modal-backdrop" id="share-modal">
+  <div class="modal-box">
+    <div style="font-size:30px; margin-bottom:4px;">🔗🎄</div>
+    <h3 class="modal-title" style="font-size:19px;">나만의 트리 링크 공유</h3>
+    <p style="font-size:12px; color:#5e3726; line-height:1.5; margin:6px 0 10px;">
+      현재 꾸민 트리의 색상, 눈, 전구, 오너먼트와 메시지 카드가<br>
+      아래 링크에 모두 담겨 있습니다. 친구에게 공유해 보세요!
+    </p>
+    <input type="text" id="share-url-input" class="px-input" readonly style="font-size:11px; background:#fff;" />
+    <div style="display:flex; gap:8px;">
+      <button class="px-btn green" id="btn-copy-url" style="flex:1; padding:9px;">📋 링크 복사하기</button>
+      <button class="px-btn" id="btn-close-share" style="padding:9px 14px;">닫기</button>
+    </div>
+    <div id="copy-feedback" style="font-size:12px; font-weight:bold; color:#236e36; margin-top:8px; height:16px;"></div>
+  </div>
+</div>
+
+<script>
+(function() {
+  /* =========================================================
+     1. 팔레트 및 데이터 정의 (6단계 입체 음영 팔레트)
+     ========================================================= */
+  const LEAF_THEMES = [
+    {
+      id: 'classic',
+      name: '클래식 그린',
+      swatch: '#2d7a3e',
+      outline: '#0d2614',
+      deepShadow: '#154221',
+      midShadow: '#1f5c2e',
+      base: '#2d7a3e',
+      highlight: '#479e58',
+      warmRim: '#75bd68'
+    },
+    {
+      id: 'forest',
+      name: '딥 포레스트',
+      swatch: '#1c5438',
+      outline: '#081c12',
+      deepShadow: '#0e2e1e',
+      midShadow: '#15402b',
+      base: '#1c5438',
+      highlight: '#2d7551',
+      warmRim: '#4f9972'
+    },
+    {
+      id: 'mint',
+      name: '파스텔 민트',
+      swatch: '#57b894',
+      outline: '#163b2e',
+      deepShadow: '#266b52',
+      midShadow: '#3c9172',
+      base: '#57b894',
+      highlight: '#82d9b8',
+      warmRim: '#b5f0d9'
+    },
+    {
+      id: 'white',
+      name: '스노우 화이트',
+      swatch: '#eef5fa',
+      outline: '#4c5f73',
+      deepShadow: '#8ea4ba',
+      midShadow: '#b8cbe0',
+      base: '#dce8f5',
+      highlight: '#f2f8ff',
+      warmRim: '#ffffff'
+    },
+    {
+      id: 'pink',
+      name: '로즈 핑크',
+      swatch: '#e37b96',
+      outline: '#4a1826',
+      deepShadow: '#8c354c',
+      midShadow: '#b8546e',
+      base: '#e37b96',
+      highlight: '#f5a4b9',
+      warmRim: '#ffd1dd'
+    },
+    {
+      id: 'gold',
+      name: '빈티지 골드',
+      swatch: '#d99e2b',
+      outline: '#3d2606',
+      deepShadow: '#784e0d',
+      midShadow: '#a87318',
+      base: '#d99e2b',
+      highlight: '#f2c14e',
+      warmRim: '#ffe28a'
+    }
+  ];
+
+  const SNOW_LEVELS = [
+    { id: 'none', name: '눈 없음', icon: '🌿' },
+    { id: 'light', name: '살짝 내린 눈', icon: '🌨️' },
+    { id: 'heavy', name: '소복 함박눈', icon: '❄️' }
+  ];
+
+  const LIGHT_THEMES = [
+    { id: 'warm', name: '따뜻한 전구', colors: ['#fff099', '#ffd15c', '#ffaa33'], swatch: '#ffd15c' },
+    { id: 'party', name: '알록달록 파티', colors: ['#ff4747', '#47d1ff', '#ffe447', '#5cff6c'], swatch: '#ff4747' },
+    { id: 'ice', name: '겨울 얼음빛', colors: ['#ffffff', '#9ee8ff', '#5cb8ff'], swatch: '#9ee8ff' },
+    { id: 'pinkgold', name: '핑크 & 골드', colors: ['#ff8fb3', '#ffe07d', '#ffffff'], swatch: '#ff8fb3' },
+    { id: 'off', name: '조명 끄기', colors: [], swatch: '#555555' }
+  ];
+
+  const TOPPERS = [
+    { id: 'star', name: '황금 왕별', icon: '⭐' },
+    { id: 'ribbon', name: '빨간 왕리본', icon: '🎀' },
+    { id: 'angel', name: '천사 요정', icon: '👼' }
+  ];
+
+  const CARD_STYLES = [
+    { id: 'red', name: '산타 레드', bg: '#c93426', border: '#ffe394', text: '#fff9eb', icon: '🎅' },
+    { id: 'cream', name: '빈티지 크림', bg: '#fbf0d9', border: '#8a4226', text: '#3b190d', icon: '🕯️' },
+    { id: 'green', name: '포레스트 그린', bg: '#235e33', border: '#ffd56b', text: '#fff8e6', icon: '🎄' },
+    { id: 'navy', name: '미드나잇 블루', bg: '#1c2f54', border: '#b8e2ff', text: '#ffffff', icon: '❄️' }
+  ];
+
+  /* 픽셀 아트 오너먼트 정의 */
+  const ORNAMENTS = [
+    { id: 'ball_red', name: '루비 방울' },
+    { id: 'ball_gold', name: '골드 방울' },
+    { id: 'candy', name: '지팡이 사탕' },
+    { id: 'cookie', name: '진저 쿠키' },
+    { id: 'bell', name: '황금 종' },
+    { id: 'sock', name: '크리스마스 양말' },
+    { id: 'wreath', name: '미니 리스' },
+    { id: 'hat', name: '산타 모자' },
+    { id: 'snowman', name: '꼬마 눈사람' },
+    { id: 'house', name: '과자집' }
+  ];
+
+  const GIFTS = [
+    { id: 'ribbon_red', name: '레드 리본' },
+    { id: 'gift_green', name: '초록 선물상자' },
+    { id: 'gift_yellow', name: '노랑 선물상자' },
+    { id: 'gift_pink', name: '핑크 선물상자' },
+    { id: 'gift_blue', name: '하늘 선물상자' }
+  ];
+
+  /* =========================================================
+     2. 앱 상태 관리 (초기 기본 장식 포함)
+     ========================================================= */
+  const DEFAULT_STATE = {
+    leaf: 'classic',
+    snow: 'light',
+    light: 'warm',
+    topper: 'star',
+    selectedCardStyle: 'red',
+    items: [
+      { uid: 'init1', type: 'orn', kind: 'cookie', x: 43, y: 31, scale: 1 },
+      { uid: 'init2', type: 'orn', kind: 'sock', x: 54, y: 26, scale: 1 },
+      { uid: 'init3', type: 'orn', kind: 'wreath', x: 50, y: 42, scale: 1.1 },
+      { uid: 'init4', type: 'orn', kind: 'candy', x: 57, y: 51, scale: 1 },
+      { uid: 'init5', type: 'orn', kind: 'house', x: 37, y: 58, scale: 1.05 },
+      { uid: 'init6', type: 'orn', kind: 'snowman', x: 63, y: 60, scale: 1.05 },
+      { uid: 'init7', type: 'orn', kind: 'ball_red', x: 44, y: 71, scale: 1 },
+      { uid: 'init8', type: 'gift', kind: 'gift_green', x: 26, y: 89, scale: 1.1 },
+      { uid: 'init9', type: 'gift', kind: 'gift_pink', x: 39, y: 90, scale: 1 },
+      { uid: 'init10', type: 'gift', kind: 'gift_yellow', x: 72, y: 88, scale: 1.15 }
+    ]
+  };
+
+  let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+  let selectedUid = null;
+
+  /* =========================================================
+     3. URL 해시 직렬화 (링크 공유 & 복원)
+     ========================================================= */
+  function encodeStateToHash() {
+    try {
+      const compact = {
+        l: state.leaf,
+        s: state.snow,
+        g: state.light,
+        t: state.topper,
+        i: state.items.map(it => {
+          const base = [it.type, it.kind, Math.round(it.x * 10) / 10, Math.round(it.y * 10) / 10, Math.round(it.scale * 100) / 100];
+          if (it.type === 'card') {
+            base.push(it.cardStyle || 'red', it.sender || '', it.message || '');
+          }
+          return base;
+        })
+      };
+      const json = JSON.stringify(compact);
+      const bytes = new TextEncoder().encode(json);
+      let bin = '';
+      bytes.forEach(b => { bin += String.fromCharCode(b); });
+      return '#tree=' + encodeURIComponent(btoa(bin));
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function loadStateFromHash() {
+    const hash = window.location.hash || '';
+    if (!hash.startsWith('#tree=')) return false;
+    try {
+      const b64 = decodeURIComponent(hash.slice(6));
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const json = new TextDecoder().decode(bytes);
+      const data = JSON.parse(json);
+      if (data && Array.isArray(data.i)) {
+        state.leaf = data.l || 'classic';
+        state.snow = data.s || 'light';
+        state.light = data.g || 'warm';
+        state.topper = data.t || 'star';
+        state.items = data.i.map((arr, idx) => ({
+          uid: 'shared_' + idx + '_' + Math.random().toString(36).slice(2, 6),
+          type: arr[0],
+          kind: arr[1],
+          x: Number(arr[2]) || 50,
+          y: Number(arr[3]) || 50,
+          scale: Number(arr[4]) || 1,
+          cardStyle: arr[5],
+          sender: arr[6],
+          message: arr[7]
+        }));
+        return true;
+      }
+    } catch (e) {
+      console.warn('트리 공유 데이터 파싱 실패:', e);
+    }
+    return false;
+  }
+
+  /* =========================================================
+     4. 입체 6단계 음영 픽셀 트리 렌더링 (SVG)
+     ========================================================= */
+  function renderTree() {
+    const theme = LEAF_THEMES.find(t => t.id === state.leaf) || LEAF_THEMES[0];
+    const baseLayer = document.getElementById('tree-base-layer');
+    const snowLayer = document.getElementById('tree-snow-layer');
+    const garlandLayer = document.getElementById('tree-garland-layer');
+    const lightsLayer = document.getElementById('tree-lights-layer');
+    const topperLayer = document.getElementById('tree-topper-layer');
+
+    const P = 8; // 픽셀 블록 단위 크기 (560 x 690 뷰포트)
+    const CX = 280; // 트리 중심 X
+
+    // 1) 트리 스커트 (붉은 벨벳 + 하얀 솜 테두리) & 원목 줄기
+    let baseHtml = `
+      <!-- 바닥 그림자 -->
+      <ellipse cx="${CX}" cy="638" rx="225" ry="28" fill="rgba(15, 4, 1, 0.55)" />
+      <!-- 하얀 솜 테두리 -->
+      <rect x="${CX - 192}" y="592" width="384" height="36" fill="#e6eef5" />
+      <rect x="${CX - 208}" y="600" width="416" height="22" fill="#ffffff" />
+      <!-- 붉은 벨벳 트리 스커트 (입체 주름 음영) -->
+      <rect x="${CX - 176}" y="582" width="352" height="32" fill="#9e1f19" />
+      <rect x="${CX - 152}" y="576" width="304" height="28" fill="#c92e26" />
+      <!-- 벨벳 주름 그림자 -->
+      <rect x="${CX - 112}" y="580" width="16" height="32" fill="#6e120e" />
+      <rect x="${CX - 40}" y="578" width="16" height="34" fill="#6e120e" />
+      <rect x="${CX + 32}" y="578" width="16" height="34" fill="#6e120e" />
+      <rect x="${CX + 104}" y="580" width="16" height="32" fill="#6e120e" />
+      <!-- 나무 기둥 (입체 명암) -->
+      <rect x="${CX - 36}" y="520" width="72" height="68" fill="#3b1d0e" />
+      <rect x="${CX - 28}" y="520" width="24" height="68" fill="#6e3a1e" />
+      <rect x="${CX - 4}" y="520" width="24" height="68" fill="#522914" />
+    `;
+
+    // 5단 입체 계단형 나뭇가지 데이터 (아래단 -> 윗단 순서로 그려 윗단이 아랫단을 덮도록 구성)
+    const tiers = [
+      { topY: 400, rows: 17, startHalfW: 112, stepW: 8.5, castShadowRows: 4 },
+      { topY: 312, rows: 16, startHalfW: 88,  stepW: 8.0, castShadowRows: 4 },
+      { topY: 228, rows: 15, startHalfW: 64,  stepW: 7.5, castShadowRows: 3 },
+      { topY: 148, rows: 14, startHalfW: 40,  stepW: 7.0, castShadowRows: 3 },
+      { topY: 76,  rows: 12, startHalfW: 8,   stepW: 6.5, castShadowRows: 0 }
+    ];
+
+    let snowHtml = '';
+
+    tiers.forEach((tier, tIdx) => {
+      for (let r = 0; r < tier.rows; r++) {
+        const y = tier.topY + r * P;
+        // 가지 끝단 들쭉날쭉 톱니 표현
+        const jag = (r % 3 === 2) ? -P : (r % 4 === 1 ? P * 0.5 : 0);
+        const rawHalf = tier.startHalfW + r * tier.stepW + jag;
+        const halfW = Math.max(P, Math.round(rawHalf / P) * P);
+        const leftX = CX - halfW;
+        const fullW = halfW * 2;
+
+        // 1. 외곽 픽셀 테두리 (양옆 & 맨 아랫줄)
+        baseHtml += `<rect x="${leftX - P}" y="${y}" width="${fullW + P * 2}" height="${P}" fill="${theme.outline}" />`;
+        if (r === tier.rows - 1) {
+          baseHtml += `<rect x="${leftX}" y="${y + P}" width="${fullW}" height="${P}" fill="${theme.outline}" />`;
+        }
+
+        // 2. 기본 잎 색상 채우기
+        baseHtml += `<rect x="${leftX}" y="${y}" width="${fullW}" height="${P}" fill="${theme.base}" />`;
+
+        // 3. 우측 깊이감 그림자 (오른쪽 빛이 덜 닿는 영역)
+        const rightShadowW = Math.max(P, Math.round((fullW * 0.34) / P) * P);
+        baseHtml += `<rect x="${CX + halfW - rightShadowW}" y="${y}" width="${rightShadowW}" height="${P}" fill="${theme.midShadow}" />`;
+
+        // 4. 맨 우측 끝 딥 섀도우
+        const farRightW = Math.max(P, Math.round((fullW * 0.14) / P) * P);
+        baseHtml += `<rect x="${CX + halfW - farRightW}" y="${y}" width="${farRightW}" height="${P}" fill="${theme.deepShadow}" />`;
+
+        // 5. 좌측 벽난로 불빛 반사 하이라이트 (왼쪽에서 따뜻한 빛이 비추는 입체감)
+        const leftLightW = Math.max(P, Math.round((fullW * 0.36) / P) * P);
+        baseHtml += `<rect x="${leftX}" y="${y}" width="${leftLightW}" height="${P}" fill="${theme.highlight}" />`;
+
+        const warmEdgeW = Math.max(P, Math.round((fullW * 0.12) / P) * P);
+        baseHtml += `<rect x="${leftX}" y="${y}" width="${warmEdgeW}" height="${P}" fill="${theme.warmRim}" />`;
+
+        // 6. 솔잎 볼륨 디더링 도트 (평면 방지용 입체 질감)
+        for (let dx = leftX + P * 2; dx < CX + halfW - P * 2; dx += P * 3) {
+          const hash = (dx / P + r * 7 + tIdx * 13) % 5;
+          if (hash === 0) {
+            baseHtml += `<rect x="${dx}" y="${y}" width="${P}" height="${P}" fill="${theme.highlight}" />`;
+          } else if (hash === 3) {
+            baseHtml += `<rect x="${dx}" y="${y}" width="${P}" height="${P}" fill="${theme.midShadow}" />`;
+          }
+        }
+
+        // 7. 윗단 바로 아래 드리우는 짙은 그림자 (단과 단 사이의 강력한 입체 분리)
+        if (r < tier.castShadowRows) {
+          const shadowRatio = 1 - r / (tier.castShadowRows + 1);
+          const castW = Math.round((fullW * (0.72 + shadowRatio * 0.24)) / P) * P;
+          const castX = CX - Math.round(castW / 2 / P) * P;
+          baseHtml += `<rect x="${castX}" y="${y}" width="${castW}" height="${P}" fill="${theme.deepShadow}" opacity="0.88" />`;
+        }
+
+        // 8. 가지 하단 언더컷 그림자 (각 단 맨 아래 2줄)
+        if (r >= tier.rows - 2) {
+          baseHtml += `<rect x="${leftX}" y="${y}" width="${fullW}" height="${P}" fill="${theme.midShadow}" opacity="0.65" />`;
+        }
+
+        // 9. 눈 쌓임 표현
+        if (state.snow !== 'none') {
+          const isBottomEdge = r >= tier.rows - (state.snow === 'heavy' ? 3 : 2);
+          const isTopCrown = tIdx === 4 && r <= (state.snow === 'heavy' ? 4 : 2);
+          if (isTopCrown) {
+            snowHtml += `<rect x="${leftX}" y="${y}" width="${fullW}" height="${P}" fill="#ffffff" />`;
+          } else if (isBottomEdge) {
+            const step = state.snow === 'heavy' ? P * 2 : P * 3;
+            for (let sx = leftX; sx < CX + halfW; sx += step) {
+              const sw = state.snow === 'heavy' ? P * 2 : P;
+              if (sx + sw <= CX + halfW) {
+                snowHtml += `<rect x="${sx}" y="${y}" width="${sw}" height="${P}" fill="#f7fbff" />`;
+                if (state.snow === 'heavy' && r === tier.rows - 1) {
+                  snowHtml += `<rect x="${sx}" y="${y + P}" width="${P}" height="${P}" fill="#d4e6f7" />`;
+                }
+              }
+            }
+          }
+        }
+      }
+    });
+
+    baseLayer.innerHTML = baseHtml;
+    snowLayer.innerHTML = snowHtml;
+
+    // 2) 황금 구슬 가랜드 (트리를 감싸는 사선 도트 체인)
+    const garlands = [
+      { x1: 232, y1: 156, x2: 336, y2: 184 },
+      { x1: 196, y1: 244, x2: 376, y2: 280 },
+      { x1: 152, y1: 344, x2: 416, y2: 392 },
+      { x1: 108, y1: 448, x2: 458, y2: 506 }
+    ];
+    let gHtml = '';
+    garlands.forEach(g => {
+      const steps = 16;
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const gx = Math.round((g.x1 + (g.x2 - g.x1) * t) / P) * P;
+        const sag = Math.sin(t * Math.PI) * 14;
+        const gy = Math.round((g.y1 + (g.y2 - g.y1) * t + sag) / P) * P;
+        gHtml += `<rect x="${gx}" y="${gy}" width="${P}" height="${P}" fill="#ffe066" />`;
+        gHtml += `<rect x="${gx}" y="${gy + P}" width="${P}" height="${P}" fill="#b87d14" opacity="0.65" />`;
+      }
+    });
+    garlandLayer.innerHTML = gHtml;
+
+    // 3) 반짝이는 전구 조명
+    const lightTheme = LIGHT_THEMES.find(l => l.id === state.light) || LIGHT_THEMES[0];
+    if (lightTheme.colors.length === 0) {
+      lightsLayer.innerHTML = '';
+    } else {
+      const bulbCoords = [
+        [272, 118], [296, 134], [248, 166], [312, 174],
+        [224, 214], [276, 222], [336, 232], [198, 272],
+        [258, 286], [318, 294], [364, 304], [174, 348],
+        [236, 360], [298, 370], [358, 382], [398, 392],
+        [142, 434], [208, 446], [278, 458], [344, 468],
+        [412, 480], [118, 504], [186, 514], [258, 520],
+        [332, 518], [404, 512], [448, 504]
+      ];
+      let lHtml = '';
+      bulbCoords.forEach(([bx, by], idx) => {
+        const col = lightTheme.colors[idx % lightTheme.colors.length];
+        const cls = idx % 2 === 0 ? 'bulb-a' : 'bulb-b';
+        lHtml += `
+          <g class="${cls}">
+            <rect x="${bx - 4}" y="${by - 4}" width="16" height="16" fill="${col}" opacity="0.32" />
+            <rect x="${bx}" y="${by}" width="8" height="8" fill="${col}" />
+            <rect x="${bx}" y="${by}" width="4" height="4" fill="#ffffff" opacity="0.85" />
+          </g>
+        `;
+      });
+      lightsLayer.innerHTML = lHtml;
+    }
+
+    // 4) 꼭대기 장식 (Topper)
+    let topHtml = '';
+    if (state.topper === 'star') {
+      topHtml = `
+        <g transform="translate(${CX - 36}, 10)">
+          <rect x="32" y="0" width="8" height="72" fill="#ffe66d" />
+          <rect x="24" y="16" width="24" height="40" fill="#ffd034" />
+          <rect x="8" y="24" width="56" height="16" fill="#ffd034" />
+          <rect x="16" y="40" width="40" height="16" fill="#e6a219" />
+          <rect x="12" y="56" width="16" height="12" fill="#e6a219" />
+          <rect x="44" y="56" width="16" height="12" fill="#e6a219" />
+          <rect x="28" y="24" width="16" height="16" fill="#ffffff" />
+        </g>
+      `;
+    } else if (state.topper === 'ribbon') {
+      topHtml = `
+        <g transform="translate(${CX - 40}, 28)">
+          <rect x="8" y="12" width="24" height="24" fill="#d92b2b" />
+          <rect x="48" y="12" width="24" height="24" fill="#d92b2b" />
+          <rect x="14" y="18" width="12" height="12" fill="#ff7373" />
+          <rect x="54" y="18" width="12" height="12" fill="#ff7373" />
+          <rect x="32" y="16" width="16" height="18" fill="#9e1616" />
+          <rect x="18" y="36" width="14" height="24" fill="#c22121" />
+          <rect x="48" y="36" width="14" height="24" fill="#c22121" />
+        </g>
+      `;
+    } else if (state.topper === 'angel') {
+      topHtml = `
+        <g transform="translate(${CX - 36}, 14)">
+          <rect x="24" y="0" width="24" height="6" fill="#ffe36e" />
+          <rect x="8" y="24" width="18" height="22" fill="#e8f6ff" />
+          <rect x="46" y="24" width="18" height="22" fill="#e8f6ff" />
+          <rect x="26" y="10" width="20" height="18" fill="#ffd9b3" />
+          <rect x="22" y="28" width="28" height="32" fill="#ffffff" />
+          <rect x="26" y="34" width="20" height="6" fill="#ffd04d" />
+        </g>
+      `;
+    }
+    topperLayer.innerHTML = topHtml;
+  }
+
+  /* =========================================================
+     5. 픽셀 오너먼트 & 선물상자 SVG 생성기
+     ========================================================= */
+  function getPixelItemSvg(type, kind, size = 44) {
+    const map = {
+      ball_red: `
+        <rect x="14" y="2" width="4" height="4" fill="#ffe066"/>
+        <rect x="8" y="6" width="16" height="20" fill="#c92828"/>
+        <rect x="6" y="10" width="20" height="12" fill="#e33b3b"/>
+        <rect x="10" y="10" width="4" height="4" fill="#ff9e9e"/>
+        <rect x="8" y="16" width="16" height="4" fill="#ffe066"/>`,
+      ball_gold: `
+        <rect x="14" y="2" width="4" height="4" fill="#fff"/>
+        <rect x="8" y="6" width="16" height="20" fill="#d9961a"/>
+        <rect x="6" y="10" width="20" height="12" fill="#f5bd38"/>
+        <rect x="10" y="10" width="4" height="4" fill="#fff7cc"/>
+        <rect x="14" y="10" width="4" height="12" fill="#c92828"/>`,
+      candy: `
+        <rect x="10" y="4" width="12" height="4" fill="#ffffff"/>
+        <rect x="8" y="8" width="6" height="6" fill="#e03131"/>
+        <rect x="18" y="8" width="6" height="18" fill="#ffffff"/>
+        <rect x="18" y="12" width="6" height="4" fill="#e03131"/>
+        <rect x="18" y="20" width="6" height="4" fill="#e03131"/>`,
+      cookie: `
+        <rect x="10" y="4" width="12" height="10" fill="#c27838"/>
+        <rect x="6" y="14" width="20" height="6" fill="#c27838"/>
+        <rect x="10" y="14" width="12" height="10" fill="#c27838"/>
+        <rect x="8" y="24" width="6" height="6" fill="#c27838"/>
+        <rect x="18" y="24" width="6" height="6" fill="#c27838"/>
+        <rect x="12" y="8" width="2" height="2" fill="#fff"/>
+        <rect x="18" y="8" width="2" height="2" fill="#fff"/>
+        <rect x="15" y="16" width="2" height="2" fill="#e03131"/>
+        <rect x="15" y="20" width="2" height="2" fill="#2f9e44"/>`,
+      bell: `
+        <rect x="14" y="3" width="4" height="4" fill="#e03131"/>
+        <rect x="10" y="7" width="12" height="6" fill="#f5bd38"/>
+        <rect x="8" y="13" width="16" height="8" fill="#ffd447"/>
+        <rect x="6" y="21" width="20" height="4" fill="#d9961a"/>
+        <rect x="14" y="25" width="4" height="4" fill="#8f5b0a"/>`,
+      sock: `
+        <rect x="10" y="4" width="14" height="6" fill="#ffffff"/>
+        <rect x="12" y="10" width="12" height="12" fill="#d93025"/>
+        <rect x="6" y="18" width="18" height="10" fill="#d93025"/>
+        <rect x="6" y="20" width="4" height="6" fill="#ffe066"/>`,
+      wreath: `
+        <rect x="8" y="4" width="16" height="24" fill="#236e36"/>
+        <rect x="4" y="8" width="24" height="16" fill="#236e36"/>
+        <rect x="12" y="12" width="8" height="8" fill="#133d1e"/>
+        <rect x="12" y="4" width="8" height="4" fill="#e03131"/>
+        <rect x="8" y="14" width="3" height="3" fill="#ffe066"/>
+        <rect x="21" y="14" width="3" height="3" fill="#ffe066"/>`,
+      hat: `
+        <rect x="14" y="4" width="6" height="4" fill="#d93025"/>
+        <rect x="10" y="8" width="12" height="6" fill="#d93025"/>
+        <rect x="8" y="14" width="16" height="6" fill="#d93025"/>
+        <rect x="6" y="20" width="20" height="6" fill="#ffffff"/>
+        <rect x="22" y="8" width="5" height="5" fill="#ffffff"/>`,
+      snowman: `
+        <rect x="10" y="4" width="12" height="10" fill="#ffffff"/>
+        <rect x="8" y="14" width="16" height="14" fill="#f2f7fc"/>
+        <rect x="10" y="13" width="12" height="3" fill="#d93025"/>
+        <rect x="15" y="9" width="4" height="2" fill="#ff8800"/>
+        <rect x="12" y="7" width="2" height="2" fill="#222"/>
+        <rect x="18" y="7" width="2" height="2" fill="#222"/>`,
+      house: `
+        <polygon points="16,4 4,14 28,14" fill="#ffffff"/>
+        <polygon points="16,6 6,14 26,14" fill="#c93628"/>
+        <rect x="8" y="14" width="16" height="14" fill="#c27838"/>
+        <rect x="14" y="19" width="4" height="9" fill="#6e3614"/>
+        <rect x="10" y="17" width="3" height="3" fill="#ffe066"/>`,
+      ribbon_red: `
+        <rect x="4" y="8" width="10" height="10" fill="#e03131"/>
+        <rect x="18" y="8" width="10" height="10" fill="#e03131"/>
+        <rect x="13" y="10" width="6" height="6" fill="#9e1616"/>
+        <rect x="8" y="18" width="5" height="10" fill="#c92828"/>
+        <rect x="19" y="18" width="5" height="10" fill="#c92828"/>`,
+      gift_green: `
+        <rect x="4" y="10" width="24" height="18" fill="#1b6e38"/>
+        <rect x="2" y="8" width="28" height="4" fill="#288c4b"/>
+        <rect x="14" y="8" width="4" height="20" fill="#ffd447"/>
+        <rect x="4" y="16" width="24" height="4" fill="#ffd447"/>
+        <rect x="10" y="4" width="12" height="4" fill="#ffd447"/>`,
+      gift_yellow: `
+        <rect x="4" y="10" width="24" height="18" fill="#f2c14e"/>
+        <rect x="2" y="8" width="28" height="4" fill="#ffd973"/>
+        <rect x="14" y="8" width="4" height="20" fill="#1b6e38"/>
+        <rect x="4" y="16" width="24" height="4" fill="#1b6e38"/>
+        <rect x="10" y="4" width="12" height="4" fill="#1b6e38"/>`,
+      gift_pink: `
+        <rect x="4" y="10" width="24" height="18" fill="#eb86a1"/>
+        <rect x="2" y="8" width="28" height="4" fill="#f7a8bd"/>
+        <rect x="14" y="8" width="4" height="20" fill="#d93025"/>
+        <rect x="4" y="16" width="24" height="4" fill="#d93025"/>
+        <rect x="10" y="4" width="12" height="4" fill="#d93025"/>`,
+      gift_blue: `
+        <rect x="4" y="10" width="24" height="18" fill="#63b3ed"/>
+        <rect x="2" y="8" width="28" height="4" fill="#90cdf4"/>
+        <rect x="14" y="8" width="4" height="20" fill="#ffffff"/>
+        <rect x="4" y="16" width="24" height="4" fill="#ffffff"/>
+        <rect x="10" y="4" width="12" height="4" fill="#ffffff"/>`
+    };
+    return `<svg width="${size}" height="${size}" viewBox="0 0 32 32" shape-rendering="crispEdges">${map[kind] || map.ball_red}</svg>`;
+  }
+
+  /* =========================================================
+     6. 배치된 아이템 (오너먼트 / 선물 / 메시지 카드) 렌더링 & 드래그
+     ========================================================= */
+  function renderPlacedItems() {
+    const layer = document.getElementById('ornament-layer');
+    layer.innerHTML = '';
+
+    state.items.forEach(item => {
+      const el = document.createElement('div');
+      el.className = 'placed-item' + (item.uid === selectedUid ? ' selected' : '');
+      el.style.left = item.x + '%';
+      el.style.top = item.y + '%';
+      el.style.transform = `translate(-50%, -50%) scale(${item.scale})`;
+      el.dataset.uid = item.uid;
+
+      if (item.type === 'card') {
+        const cStyle = CARD_STYLES.find(c => c.id === item.cardStyle) || CARD_STYLES[0];
+        el.innerHTML = `
+          <div style="
+            background:${cStyle.bg};
+            border:3px solid ${cStyle.border};
+            color:${cStyle.text};
+            padding:4px 7px;
+            font-size:11px;
+            font-weight:900;
+            box-shadow:2px 2px 0 rgba(0,0,0,0.5);
+            display:flex;
+            align-items:center;
+            gap:3px;
+            white-space:nowrap;
+          ">
+            <span>${cStyle.icon}</span>
+            <span>${escapeHtml(item.sender || '비밀산타')}</span>
+          </div>
+        `;
+      } else {
+        el.innerHTML = getPixelItemSvg(item.type, item.kind, 46);
+      }
+
+      attachDragHandlers(el, item);
+      layer.appendChild(el);
+    });
+
+    updateItemToolbar();
+  }
+
+  function attachDragHandlers(el, item) {
+    let isDragging = false;
+    let moved = false;
+    let startX = 0, startY = 0;
+    let origX = item.x, origY = item.y;
+
+    const onDown = (e) => {
+      if (document.body.classList.contains('finished-mode') && item.type !== 'card') return;
+      e.stopPropagation();
+      const pt = e.touches ? e.touches[0] : e;
+      isDragging = true;
+      moved = false;
+      startX = pt.clientX;
+      startY = pt.clientY;
+      origX = item.x;
+      origY = item.y;
+      selectedUid = item.uid;
+      document.querySelectorAll('.placed-item').forEach(n => n.classList.remove('selected'));
+      el.classList.add('selected');
+      updateItemToolbar();
+    };
+
+    const onMove = (e) => {
+      if (!isDragging) return;
+      if (document.body.classList.contains('finished-mode')) return;
+      const pt = e.touches ? e.touches[0] : e;
+      const dx = pt.clientX - startX;
+      const dy = pt.clientY - startY;
+      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+
+      const stageRect = document.getElementById('tree-stage').getBoundingClientRect();
+      const nx = origX + (dx / stageRect.width) * 100;
+      const ny = origY + (dy / stageRect.height) * 100;
+      item.x = Math.max(4, Math.min(96, nx));
+      item.y = Math.max(4, Math.min(96, ny));
+      el.style.left = item.x + '%';
+      el.style.top = item.y + '%';
+    };
+
+    const onUp = () => {
+      if (!isDragging) return;
+      isDragging = false;
+      if (!moved && item.type === 'card') {
+        openReadCardModal(item);
+      }
+    };
+
+    el.addEventListener('mousedown', onDown);
+    el.addEventListener('touchstart', onDown, { passive: true });
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('touchmove', onMove, { passive: true });
+    window.addEventListener('mouseup', onUp);
+    window.addEventListener('touchend', onUp);
+  }
+
+  function updateItemToolbar() {
+    const bar = document.getElementById('item-toolbar');
+    if (selectedUid && !document.body.classList.contains('finished-mode')) {
+      bar.classList.add('show');
+    } else {
+      bar.classList.remove('show');
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  /* =========================================================
+     7. 컨트롤 패널 UI 초기화 및 이벤트 바인딩
+     ========================================================= */
+  function buildControls() {
+    // 잎 색상 버튼
+    const leafWrap = document.getElementById('leaf-options');
+    leafWrap.innerHTML = LEAF_THEMES.map(t => `
+      <button class="swatch-btn ${state.leaf === t.id ? 'active' : ''}" data-leaf="${t.id}">
+        <span class="color-dot" style="background:${t.swatch};"></span>
+        <span>${t.name}</span>
+      </button>
+    `).join('');
+    leafWrap.querySelectorAll('button').forEach(btn => {
+      btn.onclick = () => {
+        state.leaf = btn.dataset.leaf;
+        renderTree();
+        buildControls();
+      };
+    });
+
+    // 눈 쌓임 버튼
+    const snowWrap = document.getElementById('snow-options');
+    snowWrap.innerHTML = SNOW_LEVELS.map(s => `
+      <button class="swatch-btn ${state.snow === s.id ? 'active' : ''}" data-snow="${s.id}">
+        <span style="font-size:18px;">${s.icon}</span>
+        <span>${s.name}</span>
+      </button>
+    `).join('');
+    snowWrap.querySelectorAll('button').forEach(btn => {
+      btn.onclick = () => {
+        state.snow = btn.dataset.snow;
+        renderTree();
+        buildControls();
+      };
+    });
+
+    // 전구 조명 버튼
+    const lightWrap = document.getElementById('light-options');
+    lightWrap.innerHTML = LIGHT_THEMES.map(l => `
+      <button class="swatch-btn ${state.light === l.id ? 'active' : ''}" data-light="${l.id}">
+        <span class="color-dot" style="background:${l.swatch};"></span>
+        <span>${l.name}</span>
+      </button>
+    `).join('');
+    lightWrap.querySelectorAll('button').forEach(btn => {
+      btn.onclick = () => {
+        state.light = btn.dataset.light;
+        renderTree();
+        buildControls();
+      };
+    });
+
+    // 꼭대기 장식 버튼
+    const topperWrap = document.getElementById('topper-options');
+    topperWrap.innerHTML = TOPPERS.map(tp => `
+      <button class="swatch-btn ${state.topper === tp.id ? 'active' : ''}" data-topper="${tp.id}">
+        <span style="font-size:18px;">${tp.icon}</span>
+        <span>${tp.name}</span>
+      </button>
+    `).join('');
+    topperWrap.querySelectorAll('button').forEach(btn => {
+      btn.onclick = () => {
+        state.topper = btn.dataset.topper;
+        renderTree();
+        buildControls();
+      };
+    });
+
+    // 오너먼트 팔레트
+    const ornWrap = document.getElementById('ornament-palette');
+    ornWrap.innerHTML = ORNAMENTS.map(o => `
+      <button class="orn-card" data-kind="${o.id}">
+        ${getPixelItemSvg('orn', o.id, 36)}
+        <span>${o.name}</span>
+      </button>
+    `).join('');
+    ornWrap.querySelectorAll('button').forEach(btn => {
+      btn.onclick = () => addPlacedItem('orn', btn.dataset.kind, 45 + Math.random() * 10, 42 + Math.random() * 18);
+    });
+
+    // 선물상자 팔레트
+    const giftWrap = document.getElementById('gift-palette');
+    giftWrap.innerHTML = GIFTS.map(g => `
+      <button class="orn-card" data-kind="${g.id}">
+        ${getPixelItemSvg('gift', g.id, 36)}
+        <span>${g.name}</span>
+      </button>
+    `).join('');
+    giftWrap.querySelectorAll('button').forEach(btn => {
+      btn.onclick = () => {
+        const isRibbon = btn.dataset.kind === 'ribbon_red';
+        addPlacedItem('gift', btn.dataset.kind, isRibbon ? 50 : 25 + Math.random() * 50, isRibbon ? 48 : 88 + Math.random() * 4);
+      };
+    });
+
+    // 카드 디자인 선택
+    const cardStyleWrap = document.getElementById('card-style-options');
+    cardStyleWrap.innerHTML = CARD_STYLES.map(cs => `
+      <button class="swatch-btn ${state.selectedCardStyle === cs.id ? 'active' : ''}" data-cstyle="${cs.id}">
+        <span style="font-size:16px;">${cs.icon}</span>
+        <span>${cs.name}</span>
+      </button>
+    `).join('');
+    cardStyleWrap.querySelectorAll('button').forEach(btn => {
+      btn.onclick = () => {
+        state.selectedCardStyle = btn.dataset.cstyle;
+        buildControls();
+      };
+    });
+  }
+
+  function addPlacedItem(type, kind, x, y, extra = {}) {
+    const uid = 'item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+    state.items.push({
+      uid,
+      type,
+      kind,
+      x,
+      y,
+      scale: 1,
+      ...extra
+    });
+    selectedUid = uid;
+    renderPlacedItems();
+  }
+
+  /* 탭 전환 */
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+    };
+  });
+
+  /* 무대 빈 곳 클릭 시 선택 해제 */
+  document.getElementById('stage-wrap').addEventListener('mousedown', (e) => {
+    if (!e.target.closest('.placed-item') && !e.target.closest('#item-toolbar')) {
+      selectedUid = null;
+      renderPlacedItems();
+    }
+  });
+
+  /* 선택 아이템 크기 조절 & 삭제 */
+  document.getElementById('btn-scale-up').onclick = () => {
+    const it = state.items.find(i => i.uid === selectedUid);
+    if (it) {
+      it.scale = Math.min(2.0, +(it.scale + 0.15).toFixed(2));
+      renderPlacedItems();
+    }
+  };
+  document.getElementById('btn-scale-down').onclick = () => {
+    const it = state.items.find(i => i.uid === selectedUid);
+    if (it) {
+      it.scale = Math.max(0.55, +(it.scale - 0.15).toFixed(2));
+      renderPlacedItems();
+    }
+  };
+  document.getElementById('btn-delete-item').onclick = () => {
+    if (selectedUid) {
+      state.items = state.items.filter(i => i.uid !== selectedUid);
+      selectedUid = null;
+      renderPlacedItems();
+    }
+  };
+
+  /* 메시지 카드 달기 */
+  document.getElementById('btn-add-card').onclick = () => {
+    const senderInput = document.getElementById('card-sender');
+    const msgInput = document.getElementById('card-message');
+    const sender = senderInput.value.trim() || '비밀산타';
+    const message = msgInput.value.trim() || '메리 크리스마스! 따뜻하고 행복한 연말 보내세요 🎄✨';
+
+    addPlacedItem('card', 'card', 46 + Math.random() * 10, 46 + Math.random() * 14, {
+      cardStyle: state.selectedCardStyle,
+      sender,
+      message
+    });
+    msgInput.value = '';
+  };
+
+  function openReadCardModal(item) {
+    const cStyle = CARD_STYLES.find(c => c.id === item.cardStyle) || CARD_STYLES[0];
+    document.getElementById('read-card-badge').textContent = cStyle.icon;
+    document.getElementById('read-card-title').textContent = `From. ${item.sender || '비밀산타'}`;
+    document.getElementById('read-card-body').textContent = item.message || '';
+    document.getElementById('read-card-modal').classList.add('show');
+  }
+  document.getElementById('btn-close-read').onclick = () => {
+    document.getElementById('read-card-modal').classList.remove('show');
+  };
+
+  /* 시작 환영 모달 */
+  document.getElementById('btn-start-app').onclick = () => {
+    document.getElementById('welcome-modal').classList.remove('show');
+  };
+
+  /* 링크 공유 모달 */
+  function openShareModal() {
+    const hash = encodeStateToHash();
+    history.replaceState(null, '', hash);
+    const fullUrl = window.location.origin + window.location.pathname + hash;
+    document.getElementById('share-url-input').value = fullUrl;
+    document.getElementById('copy-feedback').textContent = '';
+    document.getElementById('share-modal').classList.add('show');
+  }
+
+  document.getElementById('btn-share').onclick = openShareModal;
+  document.getElementById('btn-finish-share').onclick = openShareModal;
+  document.getElementById('btn-close-share').onclick = () => {
+    document.getElementById('share-modal').classList.remove('show');
+  };
+
+  document.getElementById('btn-copy-url').onclick = async () => {
+    const input = document.getElementById('share-url-input');
+    input.select();
+    input.setSelectionRange(0, 99999);
+    try {
+      await navigator.clipboard.writeText(input.value);
+      document.getElementById('copy-feedback').textContent = '✅ 링크가 복사되었습니다! 친구에게 붙여넣기 해보세요.';
+    } catch (e) {
+      document.execCommand('copy');
+      document.getElementById('copy-feedback').textContent = '✅ 링크가 복사되었습니다!';
+    }
+  };
+
+  /* =========================================================
+     8. Canvas 눈 내림 & 완성 축하 폭죽 효과
+     ========================================================= */
+  const canvas = document.getElementById('fx-canvas');
+  const ctx = canvas.getContext('2d');
+  let W = 0, H = 0;
+  let snowflakes = [];
+  let fireworks = [];
+  let celebrationActive = false;
+  let fireworkTimer = null;
+
+  function resizeCanvas() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  function initSnowflakes() {
+    snowflakes = [];
+    for (let i = 0; i < 65; i++) {
+      snowflakes.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        size: Math.random() < 0.5 ? 3 : 5,
+        speedY: 0.6 + Math.random() * 1.3,
+        drift: (Math.random() - 0.5) * 0.6
+      });
+    }
+  }
+  initSnowflakes();
+
+  function spawnFirework(cx, cy) {
+    const palette = ['#ff595e', '#ffca3a', '#8ac926', '#1982c4', '#ff99c8', '#ffffff'];
+    const color = palette[Math.floor(Math.random() * palette.length)];
+    for (let i = 0; i < 36; i++) {
+      const angle = (Math.PI * 2 * i) / 36 + (Math.random() - 0.5) * 0.15;
+      const speed = 2.2 + Math.random() * 4.5;
+      fireworks.push({
+        x: cx,
+        y: cy,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        life: 55 + Math.random() * 25,
+        maxLife: 80,
+        color,
+        size: Math.random() < 0.5 ? 4 : 6
+      });
+    }
+  }
+
+  function animateFx() {
+    ctx.clearRect(0, 0, W, H);
+
+    // 눈 내림 (기본 은은함, 완성 시 더욱 풍성)
+    const count = celebrationActive ? snowflakes.length : 28;
+    ctx.fillStyle = 'rgba(255, 252, 240, 0.78)';
+    for (let i = 0; i < count; i++) {
+      const f = snowflakes[i];
+      f.y += f.speedY * (celebrationActive ? 1.5 : 0.85);
+      f.x += f.drift;
+      if (f.y > H) { f.y = -6; f.x = Math.random() * W; }
+      if (f.x > W) f.x = 0;
+      if (f.x < 0) f.x = W;
+      ctx.fillRect(Math.round(f.x), Math.round(f.y), f.size, f.size);
+    }
+
+    // 폭죽 파티클
+    for (let i = fireworks.length - 1; i >= 0; i--) {
+      const p = fireworks[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.07; // 중력
+      p.vx *= 0.98;
+      p.life -= 1;
+      if (p.life <= 0) {
+        fireworks.splice(i, 1);
+        continue;
+      }
+      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
+    }
+    ctx.globalAlpha = 1;
+
+    requestAnimationFrame(animateFx);
+  }
+  animateFx();
+
+  /* 완성 & 다시 꾸미기 & 초기화 */
+  document.getElementById('btn-finish').onclick = () => {
+    selectedUid = null;
+    renderPlacedItems();
+    document.body.classList.add('finished-mode');
+    celebrationActive = true;
+    spawnFirework(W * 0.3, H * 0.28);
+    spawnFirework(W * 0.7, H * 0.25);
+    setTimeout(() => spawnFirework(W * 0.5, H * 0.2), 350);
+    clearInterval(fireworkTimer);
+    fireworkTimer = setInterval(() => {
+      if (!celebrationActive) return;
+      spawnFirework(W * (0.2 + Math.random() * 0.6), H * (0.15 + Math.random() * 0.32));
+    }, 1100);
+  };
+
+  document.getElementById('btn-back-edit').onclick = () => {
+    document.body.classList.remove('finished-mode');
+    celebrationActive = false;
+    clearInterval(fireworkTimer);
+  };
+
+  document.getElementById('btn-reset').onclick = () => {
+    state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    selectedUid = null;
+    document.body.classList.remove('finished-mode');
+    celebrationActive = false;
+    clearInterval(fireworkTimer);
+    history.replaceState(null, '', window.location.pathname);
+    buildControls();
+    renderTree();
+    renderPlacedItems();
+  };
+
+  /* =========================================================
+     9. 초기 실행
+     ========================================================= */
+  const loadedFromLink = loadStateFromHash();
+  if (loadedFromLink) {
+    // 공유 링크로 접속 시 바로 트리를 감상할 수 있도록 환영 모달 닫기
+    document.getElementById('welcome-modal').classList.remove('show');
+  }
+  buildControls();
+  renderTree();
+  renderPlacedItems();
+})();
+</script>
+</body>
+</html>
